@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gurdwara Live Ticker Banner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gurmukhi:wght@600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+  .top-right-widget {
+  position: fixed;
+  top: 12px;
+  right: 02px;
+  z-index: 9999;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.top-right-logo {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  border-radius: 50%;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.5));
+}
+
+.logo-rotator {
+  position: relative;
+  width: 125px;
+  height: 15px;
+  overflow: hidden;
+  background: linear-gradient(90deg, #ff9933 0%, #ffb347 100%);
+  border: 1.5px solid #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.logo-rotator__item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Poppins', sans-serif;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: #0a2a8a;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.logo-rotator__item--one {
+  animation: cycleBadgeOne 8s ease-in-out infinite;
+}
+
+.logo-rotator__item--two {
+  animation: cycleBadgeTwo 8s ease-in-out infinite;
+}
+
+@keyframes cycleBadgeOne {
+  0%, 44% { opacity: 1; transform: translateY(0); }
+  48%, 94% { opacity: 0; transform: translateY(-6px); }
+  98%, 100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cycleBadgeTwo {
+  0%, 48% { opacity: 0; transform: translateY(6px); }
+  52%, 92% { opacity: 1; transform: translateY(0); }
+  96%, 100% { opacity: 0; transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-rotator__item--one {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  .logo-rotator__item--two {
+    display: none;
+    animation: none;
+  }
+}
+
+@keyframes logoSoftPulse {
+  0%, 82%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.45));
+  }
+  91% {
+    transform: scale(1.04);
+    filter: drop-shadow(0 4px 14px rgba(255, 153, 51, 0.45));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-right-logo {
+    animation: none;
+  }
+}
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent; /* Transparent for OBS / Streamlabs overlay */
+      overflow: hidden;
+    }
+
+    .overlay-wrapper {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .badges-row {
+      width: 100%;
+      padding: 0 14px 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+      color: #ffffff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .live-dot-wrap {
+      position: relative;
+      width: 9px;
+      height: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .live-dot-ping {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background-color: #ffffff;
+      animation: liveRadar 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    .live-dot {
+      position: relative;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #ffffff;
+    }
+
+    /* Single Square Typewriter Badge on Yellow Background */
+    .action-badge {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 126px;
+      height: 26px;
+      background: linear-gradient(135deg, #fde047 0%, #facc15 100%);
+      color: #111827;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 0 11px;
+      border-radius: 0; /* Sharp square corners */
+      border: 1.5px solid #ffffff;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .cta-slot {
+      position: absolute;
+      inset: 0;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .cta-slot--subscribe {
+      animation: slotCycleSubscribe 9s linear infinite;
+    }
+
+    .cta-slot--like {
+      animation: slotCycleLike 9s linear infinite;
+    }
+
+    .cta-slot--share {
+      animation: slotCycleShare 9s linear infinite;
+    }
+
+    .typewriter-text {
+      display: inline-block;
+      white-space: nowrap;
+      opacity: 0;
+    }
+
+    .typewriter-text--subscribe {
+      animation: typeInSubscribe 9s steps(9, end) infinite;
+    }
+
+    .typewriter-text--like {
+      animation: typeInLike 9s steps(4, end) infinite;
+    }
+
+    .typewriter-text--share {
+      animation: typeInShare 9s steps(5, end) infinite;
+    }
+
+    .typewriter-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 13px;
+      margin-left: 1px;
+      background-color: #111827;
+      animation: cursorBlink 0.75s step-end infinite;
+    }
+
+    .action-icon {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+
+    .like-icon {
+      fill: #0a2a8a;
+    }
+
+    .share-icon {
+      fill: #0a2a8a;
+    }
+
+    .yt-play-icon {
+      fill: #dc2626;
+    }
+
+    .bell-icon {
+      width: 13px;
+      height: 13px;
+      fill: #0a2a8a;
+      flex-shrink: 0;
+      transform-origin: top center;
+      animation: bellRing 9s ease-in-out infinite;
+    }
+
+    /* Full-width bottom bar */
+    .bottom-banner {
+      width: 100%;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background: linear-gradient(90deg, #ff9933 0%, #ffb347 50%, #ff9933 100%); /* saffron */
+      border-top: 2px solid #ffffff;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: scrollLeft 40s linear infinite; /* duration set by JS from real width */
+    }
+
+    .ticker-set { display: flex; flex-shrink: 0; }
+
+    .ticker-item {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-family: 'Noto Sans Gurmukhi', 'Poppins', sans-serif;
+      color: #0a2a8a; /* deep blue text */
+      font-size: 16px;
+      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-shadow: 0 1px 1px rgba(255, 255, 255, 0.4);
+    }
+
+    .separator {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 22px;
+      flex-shrink: 0;
+    }
+
+    .khanda-icon {
+      display: block;
+      width: 34px;
+      height: 24px;
+      color: #0a2a8a; /* Khanda matches the text */
+      filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.4));
+    }
+
+    @keyframes scrollLeft {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    @keyframes liveRadar {
+      0%   { transform: scale(1); opacity: 0.85; }
+      75%, 100% { transform: scale(2.2); opacity: 0; }
+    }
+
+    /* Slot 1: 0% - 33.3% (0s - 3s) -> SUBSCRIBE */
+    @keyframes slotCycleSubscribe {
+      0%, 32.8% { opacity: 1; }
+      33.3%, 100% { opacity: 0; }
+    }
+    @keyframes typeInSubscribe {
+      0% { opacity: 1; clip-path: inset(0 100% 0 0); }
+      8%, 31% { opacity: 1; clip-path: inset(0 0% 0 0); }
+      33.3%, 100% { opacity: 0; clip-path: inset(0 100% 0 0); }
+    }
+
+    /* Slot 2: 33.3% - 66.6% (3s - 6s) -> LIKE */
+    @keyframes slotCycleLike {
+      0%, 33.2% { opacity: 0; }
+      33.3%, 66.1% { opacity: 1; }
+      66.6%, 100% { opacity: 0; }
+    }
+    @keyframes typeInLike {
+      0%, 33.2% { opacity: 0; clip-path: inset(0 100% 0 0); }
+      33.3% { opacity: 1; clip-path: inset(0 100% 0 0); }
+      41%, 64% { opacity: 1; clip-path: inset(0 0% 0 0); }
+      66.6%, 100% { opacity: 0; clip-path: inset(0 100% 0 0); }
+    }
+
+    /* Slot 3: 66.6% - 100% (6s - 9s) -> SHARE */
+    @keyframes slotCycleShare {
+      0%, 66.5% { opacity: 0; }
+      66.6%, 99.5% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes typeInShare {
+      0%, 66.5% { opacity: 0; clip-path: inset(0 100% 0 0); }
+      66.6% { opacity: 1; clip-path: inset(0 100% 0 0); }
+      74%, 97% { opacity: 1; clip-path: inset(0 0% 0 0); }
+      100% { opacity: 0; clip-path: inset(0 100% 0 0); }
+    }
+
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @keyframes bellRing {
+      0%, 10%, 100% { transform: rotate(0deg); }
+      13% { transform: rotate(16deg); }
+      16% { transform: rotate(-14deg); }
+      19% { transform: rotate(10deg); }
+      22% { transform: rotate(-8deg); }
+      25% { transform: rotate(0deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ticker-track,
+      .live-dot-ping,
+      .cta-slot,
+      .typewriter-text,
+      .typewriter-cursor,
+      .bell-icon {
+        animation: none;
+      }
+      .cta-slot--subscribe,
+      .typewriter-text--subscribe {
+        opacity: 1;
+        clip-path: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+
+<div class="top-right-widget" aria-hidden="true">
+  <img
+    src="https://github.com/gurjindersingh89/gurudwara/raw/refs/heads/main/WhatsApp%20Sticker%202026-12-03%20at%208.49.09%20PM.09%20PM.p"
+    alt="Gurdwara Sri Guru Harkrishan Sahib Ji Logo"
+    class="top-right-logo"
+    onerror="this.style.display='none';"
+  />
+  <div class="logo-rotator">
+    <span class="logo-rotator__item logo-rotator__item--one">NEW LYNN • AUCKLAND</span>
+    <span class="logo-rotator__item logo-rotator__item--two">LIVE KIRTAN</span>
+  </div>
+</div>
+
+
+
+
+
+
+  <!-- Khanda defined once, reused via <use> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="khanda" viewBox="0 0 64 64">
+      <circle cx="32" cy="28" r="11" fill="none" stroke="currentColor" stroke-width="4.2"/>
+      <path d="M32 6 L35.5 14 L33.8 17 L33.8 52 L30.2 52 L30.2 17 L28.5 14 Z" fill="currentColor"/>
+      <path d="M23 52 H41" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="32" cy="56.5" r="3" fill="currentColor"/>
+      <path d="M21 15 C12 22, 11 38, 22 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M21 15 L17.5 17 L19.5 20.5" fill="currentColor"/>
+      <path d="M43 15 C52 22, 53 38, 42 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M43 15 L46.5 17 L44.5 20.5" fill="currentColor"/>
+    </symbol>
+  </svg>
+
+  <div class="overlay-wrapper">
+
+    <div class="badges-row">
+      <div class="live-badge">
+        <span class="live-dot-wrap" aria-hidden="true">
+          <span class="live-dot-ping"></span>
+          <span class="live-dot"></span>
+        </span>
+        <span lang="en">LIVE</span>
+      </div>
+
+      <div class="action-badge" aria-live="off">
+        <span class="cta-slot cta-slot--subscribe">
+          <svg class="action-icon yt-play-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <span class="typewriter-text typewriter-text--subscribe" lang="en">SUBSCRIBE</span>
+          <span class="typewriter-cursor" aria-hidden="true"></span>
+          <svg class="bell-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+          </svg>
+        </span>
+
+        <span class="cta-slot cta-slot--like">
+          <svg class="action-icon like-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/>
+          </svg>
+          <span class="typewriter-text typewriter-text--like" lang="en">LIKE</span>
+          <span class="typewriter-cursor" aria-hidden="true"></span>
+        </span>
+
+        <span class="cta-slot cta-slot--share">
+          <svg class="action-icon share-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
+          </svg>
+          <span class="typewriter-text typewriter-text--share" lang="en">SHARE</span>
+          <span class="typewriter-cursor" aria-hidden="true"></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="bottom-banner">
+      <div class="ticker-track" id="track">
+        <div class="ticker-set" id="set">
+          <div class="ticker-item">
+            <span lang="pa">ਤੁਸੀਂ ਗੁਰਦੁਆਰਾ ਸ੍ਰੀ ਗੁਰੂ ਹਰਿਕ੍ਰਿਸ਼ਨ ਸਾਹਿਬ ਜੀ, ਨਿਊ ਲਿਨ, ਆਕਲੈਂਡ ਤੋਂ ਸਿੱਧਾ ਪ੍ਰਸਾਰਣ ਦੇਖ ਰਹੇ ਹੋ।</span>
+            <span class="separator" aria-hidden="true"><svg class="khanda-icon" width="34" height="24"><use href="#khanda"/></svg></span>
+            <span lang="en">You are watching live from Gurdwara Sri Guru Harkrishan Sahib Ji, New Lynn, Auckland.</span>
+            <span class="separator" aria-hidden="true"><svg class="khanda-icon" width="34" height="24"><use href="#khanda"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var PX_PER_SECOND = 80;
+      var track = document.getElementById('track');
+      var set = document.getElementById('set');
+      var source = set.firstElementChild.cloneNode(true);
+      var resizeTimer = null;
+
+      function build() {
+        set.innerHTML = '';
+        set.appendChild(source.cloneNode(true));
+        var itemWidth = set.getBoundingClientRect().width || 1;
+
+        var copies = Math.max(1, Math.ceil(window.innerWidth / itemWidth));
+        for (var i = 1; i < copies; i++) set.appendChild(source.cloneNode(true));
+
+        while (track.children.length > 1) track.removeChild(track.lastChild);
+        var dup = set.cloneNode(true);
+        dup.removeAttribute('id');
+        dup.setAttribute('aria-hidden', 'true');
+        track.appendChild(dup);
+
+        track.style.animationDuration = (set.getBoundingClientRect().width / PX_PER_SECOND) + 's';
+      }
+
+      var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+      ready.then(build);
+
+      window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(build, 120);
+      });
+    })();
+  </script>
+
+</body>
+</html>
